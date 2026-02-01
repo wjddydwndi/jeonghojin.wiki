@@ -29,44 +29,85 @@ Galera Cluster 기반의 분산 데이터베이스 환경에서 트랜잭션 처
 
 1. **트랜잭션 락 경합 증가 및 Deadlock/Lock Wait 발생**
     
-    **관측된 현상(로그)**
-    
-<details>
-  <summary><strong>로그 보기(펼치기)</strong></summary>
+    **관측된 현상**
+    <pre>
+    ```jsx
+    [20xx-01-14 11:17:05 KST] [DEBUG] : albatross-dbpool - Closing connection net.sf.log4jdbc.ConnectionSpy@34d06a6c: (connection has passed maxLifetime)  -
+    [20xx-01-14 11:17:06 KST] [DEBUG] : mercury-dbpool - Closing connection net.sf.log4jdbc.ConnectionSpy@7369d717: (connection is evicted or dead)  -
+    [20xx-01-14 11:17:06 KST] [ERROR] [POST]/crs/member/auth/verification/status: [355] Exception 예외 발생: 기타 예외가 발생하여 요청처리가 중단되었다.
+    ### Error updating database.  Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ### The error may involve com.coinplug.albatross.server.mapper.cps.UserLoginTryMapper.insert-Inline
+    ### The error occurred while setting parameters
+    ### SQL: /* insert */      INSERT mercury.t_user_login_try (       id     ) VALUES (       ?     )     ON DUPLICATE KEY UPDATE     retry_cnt = (retry_cnt + 1);
+    ### Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ; SQL []; Deadlock found when trying to get lock; try restarting transaction; nested exception is com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when tryin
+    g to get lock; try restarting transaction  -- xxx.xxx.xxx.xxx - COSMONEY_IOS
+    [20xx-01-14 11:17:06 KST] [ERROR] [POST]/crs/member/auth/verification/status: org.springframework.dao.DeadlockLoserDataAccessException is occurred!  -- xxx.xxx.xxx.xxx - COSMONEY_IOS
+    org.springframework.dao.DeadlockLoserDataAccessException:
+    ### Error updating database.  Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ### The error may involve com.coinplug.albatross.server.mapper.cps.UserLoginTryMapper.insert-Inline
+    ### The error occurred while setting parameters
+    ### SQL: /* insert */      INSERT mercury.t_user_login_try (       id     ) VALUES (       ?     )     ON DUPLICATE KEY UPDATE     retry_cnt = (retry_cnt + 1);
+    ### Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ; SQL []; Deadlock found when trying to get lock; try restarting transaction; nested exception is com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when tryin
+    g to get lock; try restarting transaction
+            at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:263)
+            at org.springframework.jdbc.support.AbstractFallbackSQLExceptionTranslator.translate(AbstractFallbackSQLExceptionTranslator.java:73)
+            at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:75)
+            at org.mybatis.spring.SqlSessionTemplate$SqlSessionInterceptor.invoke(SqlSessionTemplate.java:447)
+            at com.sun.proxy.$Proxy97.insert(Unknown Source)
 
-<pre>
-[20xx-01-14 11:17:05 KST] [DEBUG] : albatross-dbpool - Closing connection net.sf.log4jdbc.ConnectionSpy@34d06a6c: (connection has passed maxLifetime)  -
-[20xx-01-14 11:17:06 KST] [DEBUG] : mercury-dbpool - Closing connection net.sf.log4jdbc.ConnectionSpy@7369d717: (connection is evicted or dead)  -
-[20xx-01-14 11:17:06 KST] [ERROR] [POST]/crs/member/auth/verification/status: [355] Exception 예외 발생: 기타 예외가 발생하여 요청처리가 중단되었다.
-### Error updating database.  Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
-### The error may involve com.coinplug.albatross.server.mapper.cps.UserLoginTryMapper.insert-Inline
-### The error occurred while setting parameters
-### SQL: /* insert */      INSERT mercury.t_user_login_try (       id     ) VALUES (       ?     )     ON DUPLICATE KEY UPDATE     retry_cnt = (retry_cnt + 1);
-### Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
-; SQL []; Deadlock found when trying to get lock; try restarting transaction; nested exception is com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction  -- xxx.xxx.xxx.xxx - COSMONEY_IOS
-[20xx-01-14 11:17:06 KST] [ERROR] [POST]/crs/member/auth/verification/status: org.springframework.dao.DeadlockLoserDataAccessException is occurred!  -- xxx.xxx.xxx.xxx - COSMONEY_IOS
-org.springframework.dao.DeadlockLoserDataAccessException:
-### Error updating database.  Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
-### The error may involve com.coinplug.albatross.server.mapper.cps.UserLoginTryMapper.insert-Inline
-### The error occurred while setting parameters
-### SQL: /* insert */      INSERT mercury.t_user_login_try (       id     ) VALUES (       ?     )     ON DUPLICATE KEY UPDATE     retry_cnt = (retry_cnt + 1);
+    [20xx-01-14 11:34:03 KST] [ERROR] [POST]/crs/remit/send: [351] Exception 예외 발생: 기타 예외가 발생하여 요청처리가 중단되었다.
+    ### Error updating database.  Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ### The error may involve com.coinplug.albatross.server.mapper.cps.UserPinNumberMapper.updateUserPinNumber-Inline
+    ### The error occurred while setting parameters
+    ### SQL: /*updateUserPinNumber*/         UPDATE t_user_pin_number          SET pin = ?,                                           prev_status = status,                 status = ?,
+                                    try_count = ?,                                                                     auth_status = ?,
+          update_time = now()          WHERE user_id = ?
+    ### Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ; SQL []; Deadlock found when trying to get lock; try restarting transaction; nested exception is com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when tryin
+    g to get lock; try restarting transaction  -- xxx.xxx.xxx.xxx - COSMONEY_IOS
+    [20xx-01-14 11:34:03 KST] [ERROR] [POST]/crs/remit/send: org.springframework.dao.DeadlockLoserDataAccessException is occurred!  -- xxx.xxx.xxx.xxx - COSMONEY_IOS
+    org.springframework.dao.DeadlockLoserDataAccessException:
+    ### Error updating database.  Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ### The error may involve com.coinplug.albatross.server.mapper.cps.UserPinNumberMapper.updateUserPinNumber-Inline
+    ### The error occurred while setting parameters
+    ### SQL: /*updateUserPinNumber*/         UPDATE t_user_pin_number          SET pin = ?,                                           prev_status = status,                 status = ?,
+                                    try_count = ?,                                                                     auth_status = ?,
+          update_time = now()          WHERE user_id = ?
+    ### Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ; SQL []; Deadlock found when trying to get lock; try restarting transaction; nested exception is com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when tryin
+    g to get lock; try restarting transaction
+            at org.springframework.jdbc.support.SQLErrorCodeSQLExceptionTranslator.doTranslate(SQLErrorCodeSQLExceptionTranslator.java:263)
+            at org.spring
+    		
+    		
+    		
 
-[20xx-01-14 11:34:03 KST] [ERROR] [POST]/crs/remit/send: [351] Exception 예외 발생: 기타 예외가 발생하여 요청처리가 중단되었다.
-### Error updating database.  Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
-### The error may involve com.coinplug.albatross.server.mapper.cps.UserPinNumberMapper.updateUserPinNumber-Inline
-### The error occurred while setting parameters
-### SQL: /*updateUserPinNumber*/ UPDATE t_user_pin_number SET pin = ?, prev_status = status, status = ?, try_count = ?, auth_status = ?, update_time = now() WHERE user_id = ?
-### Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction  -- xxx.xxx.xxx.xxx - COSMONEY_IOS
-
-[20xx-01-14 18:08:29 KST] [ERROR] [POST]/crs/pin/validation: [19167] Exception 예외 발생: 기타 예외가 발생하여 요청처리가 중단되었다.
-### Error updating database.  Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
-### The error may involve com.coinplug.albatross.server.mapper.cps.UserPinNumberMapper.updateUserPinNumber-Inline
-### SQL: /*updateUserPinNumber*/ UPDATE t_user_pin_number SET prev_status = status, status = ?, try_count = ?, update_time = now() WHERE user_id = ?
-### Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction  -- xxx.xxx.xxx.xxx - COSMONEY_ANDROID
-</pre>
-
-</details>
-    
+    [20xx-01-14 18:08:29 KST] [ERROR] [POST]/crs/pin/validation: [19167] Exception 예외 발생: 기타 예외가 발생하여 요청처리가 중단되었다.
+    ### Error updating database.  Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ### The error may involve com.coinplug.albatross.server.mapper.cps.UserPinNumberMapper.updateUserPinNumber-Inline
+    ### The error occurred while setting parameters
+    ### SQL: /*updateUserPinNumber*/         UPDATE t_user_pin_number          SET prev_status = status,                 status = ?,                                           try_count = ?,
+                                                                                                       update_time = now()          WHERE user_id = ?
+    ### Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ; SQL []; Deadlock found when trying to get lock; try restarting transaction; nested exception is com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when tryin
+    g to get lock; try restarting transaction  -- xxx.xxx.xxx.xxx - COSMONEY_ANDROID
+    [20xx-01-14 18:08:29 KST] [ERROR] [POST]/crs/member/auth/verification/status: [18630] Exception 예외 발생: 기타 예외가 발생하여 요청처리가 중단되었다.
+    ### Error updating database.  Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ### The error may involve com.coinplug.albatross.server.mapper.cps.UserLoginTryMapper.insert-Inline
+    ### The error occurred while setting parameters
+    ### SQL: /* insert */      INSERT mercury.t_user_login_try (       id     ) VALUES (       ?     )     ON DUPLICATE KEY UPDATE     retry_cnt = (retry_cnt + 1);
+    ### Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ; SQL []; Deadlock found when trying to get lock; try restarting transaction; nested exception is com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when tryin
+    g to get lock; try restarting transaction  -- xxx.xxx.xxx.xxx - COSMONEY_IOS
+    [20xx-01-14 18:08:29 KST] [ERROR] [POST]/crs/user/login: [18977] Exception 예외 발생: 기타 예외가 발생하여 요청처리가 중단되었다.
+    ### Error updating database.  Cause: com.mysql.jdbc.exceptions.jdbc4.MySQLTransactionRollbackException: Deadlock found when trying to get lock; try restarting transaction
+    ### The error may involve com.coinplug.albatross.server.mapper.cps.UserLoginTryMapper.delete-Inline
+    ### The error occurred while setting parameters
+    ### SQL: /* delete */      DELETE FROM t_user_login_try     WHERE id = ?
+    ```
+        </pre>
     - 장애 시점 DB/애플리케이션 로그에서 특정 테이블 대상 `INSERT ... ON DUPLICATE KEY UPDATE`(UPSERT) 실행 구간에 **Deadlock/Lock 관련 예외 및 타임아웃**이 다수 확인되었습니다.
     - 동시에 세션 대기(Wait)와 처리 지연이 누적되며 전체 처리량이 급격히 감소했고, 외부에서는 “세션 멈춤(Hang)”처럼 관측되었습니다.
     
