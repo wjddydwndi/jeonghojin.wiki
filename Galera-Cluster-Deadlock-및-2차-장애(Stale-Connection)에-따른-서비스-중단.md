@@ -30,8 +30,10 @@ Galera Cluster 기반의 분산 데이터베이스 환경에서 트랜잭션 처
 1. **트랜잭션 락 경합 증가 및 Deadlock/Lock Wait 발생**
     
     **관측된 현상**
-    <pre>
-    ```jsx
+<details>
+  <summary><strong>로그 보기(펼치기)</strong></summary>
+
+<pre>
     [20xx-01-14 11:17:05 KST] [DEBUG] : albatross-dbpool - Closing connection net.sf.log4jdbc.ConnectionSpy@34d06a6c: (connection has passed maxLifetime)  -
     [20xx-01-14 11:17:06 KST] [DEBUG] : mercury-dbpool - Closing connection net.sf.log4jdbc.ConnectionSpy@7369d717: (connection is evicted or dead)  -
     [20xx-01-14 11:17:06 KST] [ERROR] [POST]/crs/member/auth/verification/status: [355] Exception 예외 발생: 기타 예외가 발생하여 요청처리가 중단되었다.
@@ -108,6 +110,7 @@ Galera Cluster 기반의 분산 데이터베이스 환경에서 트랜잭션 처
     ### SQL: /* delete */      DELETE FROM t_user_login_try     WHERE id = ?
     ```
         </pre>
+</details>
     - 장애 시점 DB/애플리케이션 로그에서 특정 테이블 대상 `INSERT ... ON DUPLICATE KEY UPDATE`(UPSERT) 실행 구간에 **Deadlock/Lock 관련 예외 및 타임아웃**이 다수 확인되었습니다.
     - 동시에 세션 대기(Wait)와 처리 지연이 누적되며 전체 처리량이 급격히 감소했고, 외부에서는 “세션 멈춤(Hang)”처럼 관측되었습니다.
     
