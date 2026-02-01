@@ -60,6 +60,7 @@ public void refund(id):
     STEP 2: 은행 API 호출 (Connection A 유지)
     STEP 3: DB에 결과 저장 (점유 중인 Connection A 즉시 사용)
     (트랜잭션 종료 시 커넥션 반납)
+```
 </details>
 
 
