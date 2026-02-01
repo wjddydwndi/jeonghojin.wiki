@@ -63,48 +63,16 @@ public void refund(id):
 </details>
 
 
-<html>
-<body>
-<!--StartFragment--><h2 data-start="1877" data-end="1891">5. 재발 방지 대책</h2>
-&lt;details&gt;
-  &lt;summary&gt;&lt;strong&gt;✅ 대외 기관 연동 로직 가이드 (펼치기)&lt;/strong&gt;&lt;/summary&gt;
-<h3 data-start="1966" data-end="1993">대외 기관 연동 트랜잭션/커넥션 관리 원칙</h3>
-<ul data-start="1994" data-end="2203">
-<li data-start="1994" data-end="2103">
-<p data-start="1996" data-end="2103">은행/결제사 등 <strong data-start="2005" data-end="2039">외부 API 호출과 DB I/O가 병행되는 서비스 로직</strong>은 반드시 단일 트랜잭션(<code data-start="2053" data-end="2069">@Transactional</code>) 내에서 처리하여 커넥션 점유의 <strong data-start="2088" data-end="2095">원자성</strong>을 확보합니다.</p>
-</li>
-<li data-start="2104" data-end="2203">
-<p data-start="2106" data-end="2203">하나의 요청에서 여러 번의 DB 접근(Select/Update)이 일어날 때, 중간에 커넥션을 반납하고 재획득하는 과정에서 발생하는 <strong data-start="2180" data-end="2191">풀 경합/대기</strong>를 사전에 차단합니다.</p>
-</li>
-</ul>
-<h3 data-start="2205" data-end="2220">운영/리뷰 체크리스트</h3>
-<ul data-start="2221" data-end="2379" class="contains-task-list">
-<li data-start="2221" data-end="2256" class="task-list-item">
-<p data-start="2227" data-end="2256"><input disabled="" type="checkbox"> 외부 API 호출 전/후 DB Update가 있는가?</p>
-</li>
-<li data-start="2257" data-end="2288" class="task-list-item">
-<p data-start="2263" data-end="2288"><input disabled="" type="checkbox"> 트랜잭션 경계가 서비스 로직 전체를 감싸는가?</p>
-</li>
-<li data-start="2289" data-end="2334" class="task-list-item">
-<p data-start="2295" data-end="2334"><input disabled="" type="checkbox"> 외부 호출 대기 시간이 길어질 경우에도 커넥션 풀 고갈 위험이 없는가?</p>
-</li>
-<li data-start="2335" data-end="2379" class="task-list-item">
-<p data-start="2341" data-end="2379"><input disabled="" type="checkbox"> 유사 로직(송금/입금예정 등록/환불 등)에서 동일 패턴이 존재하는가?</p>
-</li>
-</ul>
-&lt;/details&gt;
-<hr data-start="2393" data-end="2396">
-<h2 data-start="2398" data-end="2403">정리</h2>
-&lt;details&gt;
-  &lt;summary&gt;&lt;strong&gt;📌 Bad vs Good 비교표 (펼치기)&lt;/strong&gt;&lt;/summary&gt;
-<div class="TyagGW_tableContainer"><div tabindex="-1" class="group TyagGW_tableWrapper flex flex-col-reverse w-fit">
-구분 | 미적용 (Bad) | 적용 (Good)
--- | -- | --
-동작 방식 | DB 접근마다 커넥션 개별 획득/반납 | 로직 시작 시 커넥션 점유 후 종료 시 반납
-자원 효율 | 커넥션 풀 경합 발생 가능성 높음 | 단일 커넥션으로 안정적인 흐름 보장
-장애 위험 | 재획득 대기 중 타임아웃 발생 | 로직 연속 수행으로 타임아웃 최소화
+## 5. 재발 방지 대책
 
-</div></div>
-&lt;/details&gt;<!--EndFragment-->
-</body>
-</html>
+- 대외 기관 연동 로직 가이드 수립**
+- 은행, 결제사 등 **외부 API 호출과 DB I/O가 병행되는 서비스 로직**은 반드시 단일 트랜잭션(`@Transactional`) 내에서 처리하여 커넥션 점유의 원자성을 확보함.
+- 하나의 요청에서 여러 번의 DB 접근(Select/Update)이 일어날 때, 중간에 커넥션을 반납하고 재획득하는 과정에서 발생하는 병목을 사전에 차단함.
+
+## 정리
+
+| **구분** | **미적용 (Bad)** | **적용 (Good)** |
+| --- | --- | --- |
+| **동작 방식** | DB 접근마다 커넥션 개별 획득/반납 | 로직 시작 시 커넥션 점유 후 종료 시 반납 |
+| **자원 효율** | 커넥션 풀 경합 발생 가능성 높음 | 단일 커넥션으로 안정적인 흐름 보장 |
+| **장애 위험** | 재획득 대기 중 타임아웃 발생 | 로직 연속 수행으로 타임아웃 최소화 |
